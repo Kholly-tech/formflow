@@ -1,0 +1,41 @@
+# docker-compose.prod.yml
+#
+# Production compose file — runs on the Linux VM.
+# Key design decision: uses `image:` (pulls the exact SHA-tagged image
+# pushed by GitHub Actions) instead of `build:` (which would compile
+# on the VM and break version traceability).
+#
+# Required environment variables (injected by scripts/deploy.sh):
+#   DOCKERHUB_USERNAME  — e.g. "janedoe"
+#   IMAGE_TAG           — e.g. "sha-a1b2c3d"
+#   DB_PASSWORD         — database password (from GitHub Secrets)
+
+services:
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/formflow-frontend:${IMAGE_TAG}
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    image: ${DOCKERHUB_USERNAME}/formflow-backend:${IMAGE_TAG}
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
