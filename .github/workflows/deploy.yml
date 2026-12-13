@@ -2,7 +2,17 @@ name: Build, Push, and Deploy 3-Tier App
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
 
 env:
   DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
