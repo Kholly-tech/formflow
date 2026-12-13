@@ -16,7 +16,7 @@ const pool = new Pool({
   host: process.env.DB_HOST || "localhost",
   port: Number(process.env.DB_PORT) || 5432,
   user: "postgres",
-  password:'',
+  password,
   database: "postgres",
 });
 

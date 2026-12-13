@@ -1,4 +1,3 @@
-# docker-compose.prod.yml
 #
 # Production compose file — runs on the Linux VM.
 # Key design decision: uses `image:` (pulls the exact SHA-tagged image
