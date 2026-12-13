@@ -20,7 +20,7 @@ docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
 
 # 4. Health check with retry loop — do NOT assume up -d means ready
 for i in $(seq 1 30); do
-  if curl -fsS http://localhost/health > /dev/null; then
+  if curl -fsS http://localhost/health/ready > /dev/null; then
     echo "Health check passed on attempt $i"
     echo "$IMAGE_TAG" > "$VERSION_FILE"
     echo "Deployment successful: $IMAGE_TAG"

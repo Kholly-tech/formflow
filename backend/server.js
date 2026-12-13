@@ -5,25 +5,67 @@ const { config } = require("dotenv");
 config();
 
 const port = Number(process.env.PORT) || 3000;
+const version = process.env.APP_VERSION || "development";
+const password = process.env.DB_PASSWORD;
+
+if (!password) {
+  throw new Error("DB_PASSWORD environment variable is required");
+}
+
 const pool = new Pool({
   host: process.env.DB_HOST || "localhost",
   port: Number(process.env.DB_PORT) || 5432,
-  user: process.env.DB_USER || "user",
-  password: process.env.DB_PASSWORD || 'projects',
-  database: process.env.DB_NAME || "user",
+  user: "postgres",
+  password,
+  database: "postgres",
 });
 
 const server = http.createServer(async (request, response) => {
-  if (request.method === "GET" && request.url === "/health") {
+  if (request.method === "GET" && request.url === "/health/ready") {
     try {
       await pool.query("SELECT 1");
       response.writeHead(200, { "Content-Type": "application/json" });
-      response.end(JSON.stringify({ status: "ok", database: "connected" }));
+      response.end(
+        JSON.stringify({
+          status: "ok",
+          database: "connected",
+          version,
+        }),
+      );
     } catch (error) {
       console.error("Health check database query failed:", error);
       response.writeHead(503, { "Content-Type": "application/json" });
       response.end(
-        JSON.stringify({ status: "error", database: "disconnected" }),
+        JSON.stringify({
+          status: "error",
+          database: "disconnected",
+          version,
+        }),
+      );
+    }
+    return;
+  }
+
+  if (request.method === "GET" && request.url === "/health") {
+    try {
+      await pool.query("SELECT 1");
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          status: "ok",
+          database: "connected",
+          version,
+        }),
+      );
+    } catch (error) {
+      console.error("Health check database query failed:", error);
+      response.writeHead(503, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          status: "error",
+          database: "disconnected",
+          version,
+        }),
       );
     }
     return;

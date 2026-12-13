@@ -24,9 +24,13 @@ services:
     environment:
       - DB_HOST=db
       - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_NAME=postgres
       - DB_PASSWORD=${DB_PASSWORD}
+      - APP_VERSION=${IMAGE_TAG}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   db:
@@ -35,6 +39,12 @@ services:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 
 volumes:
